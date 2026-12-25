@@ -1,0 +1,17 @@
+{
+  "name": "zimun-booking",
+  "version": "0.1.0",
+  "description": "Client for the booking part of the Zimun API (server-side).",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": { "typescript": "^5.7.0", "@types/node": "^22.0.0" }
+}

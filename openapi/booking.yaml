@@ -1,0 +1,1791 @@
+openapi: 3.1.0
+info:
+  title: Zimun Booking API
+  version: 1.0.0
+  description: Booking subset of the Zimun public API (https://api.zimun.online/openapi.json).
+servers:
+- url: https://api.zimun.online
+paths:
+  /api/v1/organizations/me:
+    get:
+      tags:
+      - Organization
+      summary: Api Get Org
+      operationId: api_get_org__api_v1_organizations_me_GET
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationResponse'
+      security:
+      - oauth_client_credentials:
+        - org:read
+  /api/v1/services:
+    get:
+      tags:
+      - Services
+      summary: Api List Services
+      operationId: api_list_services__api_v1_services_GET
+      parameters:
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Page Size
+      - name: page_token
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Page Token
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicesListResponse'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - org:read
+  /api/v1/locations:
+    get:
+      tags:
+      - Locations
+      summary: Api List Locations
+      operationId: api_list_locations__api_v1_locations_GET
+      parameters:
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Page Size
+      - name: page_token
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Page Token
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationsListResponse'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - org:read
+  /api/v1/availability:
+    get:
+      tags:
+      - Availability
+      summary: Api Availability
+      operationId: api_availability__api_v1_availability_GET
+      parameters:
+      - name: service_id
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Service Id
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          description: YYYY-MM-DD
+          title: Date
+        description: YYYY-MM-DD
+      - name: max_slots
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 60
+          title: Max Slots
+      - name: location_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Location Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponse'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - availability:read
+  /api/v1/appointments/hold:
+    post:
+      tags:
+      - Booking
+      summary: Api Create Hold
+      operationId: api_create_hold__api_v1_appointments_hold_POST
+      parameters:
+      - name: Idempotency-Key
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/APIHoldRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIHoldResponse'
+        '409':
+          description: 'Conflict. Either the request cannot be carried out in the current state of the calendar
+            or the booking, for example: the time is no longer free, the team member or resource cannot take it,
+            the hold has already been used or has changed, a held date of a plan is gone or no longer on hold, or
+            the appointment cannot be rescheduled in its current status. Or the `Idempotency-Key` was already used
+            with a different request body. The "detail" field of the response says which; a reused key is reported
+            as "Idempotency key reused with different payload". After an availability conflict, check availability
+            again and place a new hold; after a key conflict, send a new key.'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - appointments:write
+  /api/v1/appointments/confirm:
+    post:
+      tags:
+      - Booking
+      summary: Api Confirm Hold
+      operationId: api_confirm_hold__api_v1_appointments_confirm_POST
+      parameters:
+      - name: Idempotency-Key
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldConfirmRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIHoldConfirmResponse'
+        '409':
+          description: 'Conflict. Either the request cannot be carried out in the current state of the calendar
+            or the booking, for example: the time is no longer free, the team member or resource cannot take it,
+            the hold has already been used or has changed, a held date of a plan is gone or no longer on hold, or
+            the appointment cannot be rescheduled in its current status. Or the `Idempotency-Key` was already used
+            with a different request body. The "detail" field of the response says which; a reused key is reported
+            as "Idempotency key reused with different payload". After an availability conflict, check availability
+            again and place a new hold; after a key conflict, send a new key.'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - appointments:write
+  /api/v1/appointments/series/hold:
+    post:
+      tags:
+      - Booking
+      summary: Api Create Series Hold
+      description: 'Hold every date of a recurring plan, or none of them.
+
+
+        The dates are worked out from `pattern`, `count` and `first_day`, and each is held for 10
+
+        minutes; `expires_at` is when the earliest of those holds runs out. If any date cannot be
+
+        held, nothing is held and the request is refused with 409.
+
+
+        The request carries two keys with different jobs. The `Idempotency-Key` header or query parameter
+
+        makes a retry of this exact request return the first response instead of placing a second
+
+        set of holds. The `idempotency_key` body field identifies the plan: send the same value,
+
+        together with each held date''s `appointment_id` in `appointment_ids`, to POST
+
+        /api/v1/appointments/series/confirm to book the plan.'
+      operationId: api_create_series_hold__api_v1_appointments_series_hold_POST
+      parameters:
+      - name: Idempotency-Key
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/APISeriesHoldRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APISeriesHoldResponse'
+        '409':
+          description: 'Conflict. Either the request cannot be carried out in the current state of the calendar
+            or the booking, for example: the time is no longer free, the team member or resource cannot take it,
+            the hold has already been used or has changed, a held date of a plan is gone or no longer on hold, or
+            the appointment cannot be rescheduled in its current status. Or the `Idempotency-Key` was already used
+            with a different request body. The "detail" field of the response says which; a reused key is reported
+            as "Idempotency key reused with different payload". After an availability conflict, check availability
+            again and place a new hold; after a key conflict, send a new key.'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - appointments:write
+  /api/v1/appointments/series/confirm:
+    post:
+      tags:
+      - Booking
+      summary: Api Confirm Series
+      description: 'Book the held plan, or write nothing.
+
+
+        A plan booked here is an appointment **reservation**, not a contract for the service: no
+
+        contract date is recorded, Zimun requires no acceptance of its terms from the end-customer
+
+        and records none, and the response carries `kind`, `contract` and `notice`. Because no
+
+        contract is concluded here, Zimun sends the end-customer no withdrawal information for it.
+
+        On this route the end-customer sees no Zimun interface; it is therefore your interface that
+
+        brings the notice to the attention of the end-customer, at the latest with the booking
+
+        result, so that they do not take the result for a concluded contract. Your information
+
+        duties towards your end-customers are your own (Part B, Section 8 (2) of the Terms).'
+      operationId: api_confirm_series__api_v1_appointments_series_confirm_POST
+      parameters:
+      - name: Idempotency-Key
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/APISeriesConfirmRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APISeriesConfirmResponse'
+        '409':
+          description: 'Conflict. Either the request cannot be carried out in the current state of the calendar
+            or the booking, for example: the time is no longer free, the team member or resource cannot take it,
+            the hold has already been used or has changed, a held date of a plan is gone or no longer on hold, or
+            the appointment cannot be rescheduled in its current status. Or the `Idempotency-Key` was already used
+            with a different request body. The "detail" field of the response says which; a reused key is reported
+            as "Idempotency key reused with different payload". After an availability conflict, check availability
+            again and place a new hold; after a key conflict, send a new key.'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - appointments:write
+  /api/v1/appointments/reschedule:
+    post:
+      tags:
+      - Booking
+      summary: Api Reschedule Appointment
+      operationId: api_reschedule_appointment__api_v1_appointments_reschedule_POST
+      parameters:
+      - name: Idempotency-Key
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentRescheduleRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentResponse'
+        '409':
+          description: 'Conflict. Either the request cannot be carried out in the current state of the calendar
+            or the booking, for example: the time is no longer free, the team member or resource cannot take it,
+            the hold has already been used or has changed, a held date of a plan is gone or no longer on hold, or
+            the appointment cannot be rescheduled in its current status. Or the `Idempotency-Key` was already used
+            with a different request body. The "detail" field of the response says which; a reused key is reported
+            as "Idempotency key reused with different payload". After an availability conflict, check availability
+            again and place a new hold; after a key conflict, send a new key.'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - appointments:write
+  /api/v1/appointments/cancel:
+    post:
+      tags:
+      - Booking
+      summary: Api Cancel Appointment
+      operationId: api_cancel_appointment__api_v1_appointments_cancel_POST
+      parameters:
+      - name: Idempotency-Key
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+            request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used.
+            If a request with the same key and the same body succeeded within the last 24 hours, its response is
+            returned again and the operation is not repeated. Keys are scoped to your API client and to this operation.
+            Reusing a key with a different request body is refused with 409. A request that failed is not stored,
+            so retrying it with the same key processes it as new.
+          title: Idempotency-Key
+        description: Optional key that makes a retry safe. Send a unique value, such as a UUID, as the Idempotency-Key
+          request header or as a query parameter (?Idempotency-Key=...); if both are sent, the header is used. If
+          a request with the same key and the same body succeeded within the last 24 hours, its response is returned
+          again and the operation is not repeated. Keys are scoped to your API client and to this operation. Reusing
+          a key with a different request body is refused with 409. A request that failed is not stored, so retrying
+          it with the same key processes it as new.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentCancelRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentResponse'
+        '409':
+          description: 'Conflict. Either the request cannot be carried out in the current state of the calendar
+            or the booking, for example: the time is no longer free, the team member or resource cannot take it,
+            the hold has already been used or has changed, a held date of a plan is gone or no longer on hold, or
+            the appointment cannot be rescheduled in its current status. Or the `Idempotency-Key` was already used
+            with a different request body. The "detail" field of the response says which; a reused key is reported
+            as "Idempotency key reused with different payload". After an availability conflict, check availability
+            again and place a new hold; after a key conflict, send a new key.'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - appointments:write
+  /api/v1/holds/{hold_id}:
+    delete:
+      tags:
+      - Booking
+      summary: Api Release Hold
+      operationId: api_release_hold__api_v1_holds_hold_id_DELETE
+      parameters:
+      - name: hold_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Hold Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - oauth_client_credentials:
+        - appointments:write
+components:
+  schemas:
+    APIHoldConfirmResponse:
+      properties:
+        kind:
+          anyOf:
+          - type: string
+            const: reservation
+          - type: 'null'
+          title: Kind
+          description: '''reservation'' on every hold and booking made through this API, whatever the price state
+            of the service or resource: an appointment reservation, not a contract for the service (Terms, Part
+            B, Section 8 (5); Part C, Section 13 (2)).'
+        contract:
+          anyOf:
+          - type: string
+            const: on_site
+          - type: 'null'
+          title: Contract
+          description: '''on_site'' whenever kind is ''reservation'', that is, on every hold and booking made through
+            this API: the contract for the service is concluded on site, between the end-customer and the organisation.
+            The fixed German wording for this, always exactly: „Preis der Organisation, zahlbar vor Ort; Preis und
+            Vertrag werden vor Ort geregelt“ (the organisation''s price, payable on site; price and contract are
+            settled on site).'
+        price_cents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Price Cents
+          description: The fixed price of the booked service or resource, in integer cents. Present only when the
+            service or resource has a fixed price (price_state 'exact') and that price is above zero; never a 'from'
+            amount.
+        currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Currency
+          description: '''EUR''. Present with price_cents.'
+        price_label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Price Label
+          description: 'Zimun''s fixed label for a reservation''s price, always exactly: „Preis der Organisation,
+            zahlbar vor Ort; Preis und Vertrag werden vor Ort geregelt“ (the organisation''s price, payable on site;
+            price and contract are settled on site). Show it with price_cents; never present the amount as a total
+            or as what will be paid.'
+        notice:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notice
+          description: 'Zimun''s fixed reservation notice, always exactly: „Terminreservierung: Mit dieser Reservierung
+            ist noch kein Vertrag über die Leistung geschlossen. Preis der Organisation, zahlbar vor Ort; Preis
+            und Vertrag werden vor Ort geregelt.“ (English: "Appointment reservation: this reservation does not
+            yet conclude a contract for the service. The organisation''s price, payable on site; price and contract
+            are settled on site.") On this route the end-customer sees no Zimun interface; it is therefore your
+            interface that brings this notice to the attention of the end-customer, at the latest with the booking
+            result, so that they do not take the result for a concluded contract. Your information duties towards
+            your end-customers are your own (Part B, Section 8 (2) of the Terms). The hold response carries it so
+            that it can be shown before the end-customer submits the booking.'
+        status:
+          type: string
+          title: Status
+        appointment_id:
+          type: string
+          title: Appointment Id
+        booking_id:
+          type: string
+          title: Booking Id
+        appointment_manage_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Appointment Manage Token
+      type: object
+      required:
+      - status
+      - appointment_id
+      - booking_id
+      title: APIHoldConfirmResponse
+    APIHoldRequest:
+      properties:
+        service_id:
+          type: string
+          title: Service Id
+        appointment_time:
+          type: string
+          format: date-time
+          title: Appointment Time
+        location_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Location Id
+      type: object
+      required:
+      - service_id
+      - appointment_time
+      title: APIHoldRequest
+    APIHoldResponse:
+      properties:
+        kind:
+          anyOf:
+          - type: string
+            const: reservation
+          - type: 'null'
+          title: Kind
+          description: '''reservation'' on every hold and booking made through this API, whatever the price state
+            of the service or resource: an appointment reservation, not a contract for the service (Terms, Part
+            B, Section 8 (5); Part C, Section 13 (2)).'
+        contract:
+          anyOf:
+          - type: string
+            const: on_site
+          - type: 'null'
+          title: Contract
+          description: '''on_site'' whenever kind is ''reservation'', that is, on every hold and booking made through
+            this API: the contract for the service is concluded on site, between the end-customer and the organisation.
+            The fixed German wording for this, always exactly: „Preis der Organisation, zahlbar vor Ort; Preis und
+            Vertrag werden vor Ort geregelt“ (the organisation''s price, payable on site; price and contract are
+            settled on site).'
+        price_cents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Price Cents
+          description: The fixed price of the booked service or resource, in integer cents. Present only when the
+            service or resource has a fixed price (price_state 'exact') and that price is above zero; never a 'from'
+            amount.
+        currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Currency
+          description: '''EUR''. Present with price_cents.'
+        price_label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Price Label
+          description: 'Zimun''s fixed label for a reservation''s price, always exactly: „Preis der Organisation,
+            zahlbar vor Ort; Preis und Vertrag werden vor Ort geregelt“ (the organisation''s price, payable on site;
+            price and contract are settled on site). Show it with price_cents; never present the amount as a total
+            or as what will be paid.'
+        notice:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notice
+          description: 'Zimun''s fixed reservation notice, always exactly: „Terminreservierung: Mit dieser Reservierung
+            ist noch kein Vertrag über die Leistung geschlossen. Preis der Organisation, zahlbar vor Ort; Preis
+            und Vertrag werden vor Ort geregelt.“ (English: "Appointment reservation: this reservation does not
+            yet conclude a contract for the service. The organisation''s price, payable on site; price and contract
+            are settled on site.") On this route the end-customer sees no Zimun interface; it is therefore your
+            interface that brings this notice to the attention of the end-customer, at the latest with the booking
+            result, so that they do not take the result for a concluded contract. Your information duties towards
+            your end-customers are your own (Part B, Section 8 (2) of the Terms). The hold response carries it so
+            that it can be shown before the end-customer submits the booking.'
+        hold_id:
+          type: string
+          title: Hold Id
+        expires_at:
+          type: string
+          title: Expires At
+        appointment_id:
+          type: string
+          title: Appointment Id
+      type: object
+      required:
+      - hold_id
+      - expires_at
+      - appointment_id
+      title: APIHoldResponse
+    APISeriesConfirmRequest:
+      properties:
+        service_id:
+          type: string
+          title: Service Id
+        pattern:
+          $ref: '#/components/schemas/SeriesPatternPayload'
+        count:
+          type: integer
+          title: Count
+        first_day:
+          type: string
+          format: date
+          title: First Day
+        idempotency_key:
+          type: string
+          title: Idempotency Key
+        appointment_ids:
+          items:
+            type: string
+          type: array
+          title: Appointment Ids
+        contact_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Name
+        contact_email:
+          type: string
+          format: email
+          title: Contact Email
+        contact_phone_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Phone Number
+        sms_reminder_consent:
+          type: boolean
+          title: Sms Reminder Consent
+          default: false
+        sms_reminder_consent_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sms Reminder Consent At
+        terms_and_conditions_accepted:
+          type: boolean
+          title: Terms And Conditions Accepted
+          description: Optional; accepted and ignored. On this API the end-customer sees no Zimun interface, so
+            Zimun neither obtains nor records an end-customer acceptance of its terms (Terms, Part B, Section 8
+            (5)). The value is not required and not stored.
+          default: false
+        terms_and_conditions_accepted_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Terms And Conditions Accepted At
+          description: Optional; accepted and ignored, like terms_and_conditions_accepted. Not stored.
+        early_performance_consent:
+          type: boolean
+          title: Early Performance Consent
+          description: Optional; accepted and ignored. No contract is concluded on this API and the end-customer
+            sees no Zimun interface, so Zimun neither obtains nor records an end-customer request that the service
+            begin before a withdrawal period ends. The value is not required and not stored.
+          default: false
+        time_zone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Time Zone
+      type: object
+      required:
+      - service_id
+      - pattern
+      - count
+      - first_day
+      - idempotency_key
+      - contact_email
+      title: APISeriesConfirmRequest
+    APISeriesConfirmResponse:
+      properties:
+        kind:
+          anyOf:
+          - type: string
+            const: reservation
+          - type: 'null'
+          title: Kind
+          description: '''reservation'' on every hold and booking made through this API, whatever the price state
+            of the service or resource: an appointment reservation, not a contract for the service (Terms, Part
+            B, Section 8 (5); Part C, Section 13 (2)).'
+        contract:
+          anyOf:
+          - type: string
+            const: on_site
+          - type: 'null'
+          title: Contract
+          description: '''on_site'' whenever kind is ''reservation'', that is, on every hold and booking made through
+            this API: the contract for the service is concluded on site, between the end-customer and the organisation.
+            The fixed German wording for this, always exactly: „Preis der Organisation, zahlbar vor Ort; Preis und
+            Vertrag werden vor Ort geregelt“ (the organisation''s price, payable on site; price and contract are
+            settled on site).'
+        price_cents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Price Cents
+          description: The fixed price of the booked service or resource, in integer cents. Present only when the
+            service or resource has a fixed price (price_state 'exact') and that price is above zero; never a 'from'
+            amount.
+        currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Currency
+          description: '''EUR''. Present with price_cents.'
+        price_label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Price Label
+          description: 'Zimun''s fixed label for a reservation''s price, always exactly: „Preis der Organisation,
+            zahlbar vor Ort; Preis und Vertrag werden vor Ort geregelt“ (the organisation''s price, payable on site;
+            price and contract are settled on site). Show it with price_cents; never present the amount as a total
+            or as what will be paid.'
+        notice:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notice
+          description: 'Zimun''s fixed reservation notice, always exactly: „Terminreservierung: Mit dieser Reservierung
+            ist noch kein Vertrag über die Leistung geschlossen. Preis der Organisation, zahlbar vor Ort; Preis
+            und Vertrag werden vor Ort geregelt.“ (English: "Appointment reservation: this reservation does not
+            yet conclude a contract for the service. The organisation''s price, payable on site; price and contract
+            are settled on site.") On this route the end-customer sees no Zimun interface; it is therefore your
+            interface that brings this notice to the attention of the end-customer, at the latest with the booking
+            result, so that they do not take the result for a concluded contract. Your information duties towards
+            your end-customers are your own (Part B, Section 8 (2) of the Terms). The hold response carries it so
+            that it can be shown before the end-customer submits the booking.'
+        status:
+          type: string
+          title: Status
+        plan_id:
+          type: string
+          title: Plan Id
+        appointment_ids:
+          items:
+            type: string
+          type: array
+          title: Appointment Ids
+        replayed:
+          type: boolean
+          title: Replayed
+          default: false
+      type: object
+      required:
+      - status
+      - plan_id
+      title: APISeriesConfirmResponse
+      description: 'The booked plan, with the reservation fields `kind`, `contract` and `notice`. It carries no
+
+        contract date and no withdrawal deadline, because no contract is concluded here, and no
+
+        manage token.'
+    APISeriesHoldRequest:
+      properties:
+        service_id:
+          type: string
+          title: Service Id
+        pattern:
+          $ref: '#/components/schemas/SeriesPatternPayload'
+        count:
+          type: integer
+          title: Count
+        first_day:
+          type: string
+          format: date
+          title: First Day
+        idempotency_key:
+          type: string
+          title: Idempotency Key
+        location_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Location Id
+        team_member_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Team Member Id
+        resource_ids:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          title: Resource Ids
+        time_zone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Time Zone
+      type: object
+      required:
+      - service_id
+      - pattern
+      - count
+      - first_day
+      - idempotency_key
+      title: APISeriesHoldRequest
+    APISeriesHoldResponse:
+      properties:
+        kind:
+          anyOf:
+          - type: string
+            const: reservation
+          - type: 'null'
+          title: Kind
+          description: '''reservation'' on every hold and booking made through this API, whatever the price state
+            of the service or resource: an appointment reservation, not a contract for the service (Terms, Part
+            B, Section 8 (5); Part C, Section 13 (2)).'
+        contract:
+          anyOf:
+          - type: string
+            const: on_site
+          - type: 'null'
+          title: Contract
+          description: '''on_site'' whenever kind is ''reservation'', that is, on every hold and booking made through
+            this API: the contract for the service is concluded on site, between the end-customer and the organisation.
+            The fixed German wording for this, always exactly: „Preis der Organisation, zahlbar vor Ort; Preis und
+            Vertrag werden vor Ort geregelt“ (the organisation''s price, payable on site; price and contract are
+            settled on site).'
+        price_cents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Price Cents
+          description: The fixed price of the booked service or resource, in integer cents. Present only when the
+            service or resource has a fixed price (price_state 'exact') and that price is above zero; never a 'from'
+            amount.
+        currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Currency
+          description: '''EUR''. Present with price_cents.'
+        price_label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Price Label
+          description: 'Zimun''s fixed label for a reservation''s price, always exactly: „Preis der Organisation,
+            zahlbar vor Ort; Preis und Vertrag werden vor Ort geregelt“ (the organisation''s price, payable on site;
+            price and contract are settled on site). Show it with price_cents; never present the amount as a total
+            or as what will be paid.'
+        notice:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notice
+          description: 'Zimun''s fixed reservation notice, always exactly: „Terminreservierung: Mit dieser Reservierung
+            ist noch kein Vertrag über die Leistung geschlossen. Preis der Organisation, zahlbar vor Ort; Preis
+            und Vertrag werden vor Ort geregelt.“ (English: "Appointment reservation: this reservation does not
+            yet conclude a contract for the service. The organisation''s price, payable on site; price and contract
+            are settled on site.") On this route the end-customer sees no Zimun interface; it is therefore your
+            interface that brings this notice to the attention of the end-customer, at the latest with the booking
+            result, so that they do not take the result for a concluded contract. Your information duties towards
+            your end-customers are your own (Part B, Section 8 (2) of the Terms). The hold response carries it so
+            that it can be shown before the end-customer submits the booking.'
+        outcome:
+          type: string
+          title: Outcome
+        expires_at:
+          type: string
+          title: Expires At
+        dates:
+          items:
+            $ref: '#/components/schemas/SeriesHeldDateResponse'
+          type: array
+          title: Dates
+        verdicts:
+          items:
+            $ref: '#/components/schemas/SeriesDateVerdictResponse'
+          type: array
+          title: Verdicts
+      type: object
+      required:
+      - outcome
+      - expires_at
+      title: APISeriesHoldResponse
+      description: 'The held plan, with the reservation fields: `kind`, `contract` and `notice` on every plan
+
+        hold, and the labelled price only where the service has a fixed price above zero. A field
+
+        that does not apply is absent, not null.'
+    AppointmentCancelRequest:
+      properties:
+        booking_id:
+          type: string
+          title: Booking Id
+      type: object
+      required:
+      - booking_id
+      title: AppointmentCancelRequest
+    AvailabilityResponse:
+      properties:
+        service_id:
+          type: string
+          title: Service Id
+        date:
+          type: string
+          title: Date
+        slots:
+          items:
+            $ref: '#/components/schemas/AvailabilitySlot'
+          type: array
+          title: Slots
+        location_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Location Id
+      type: object
+      required:
+      - service_id
+      - date
+      - slots
+      title: AvailabilityResponse
+      example:
+        date: '2025-12-01'
+        service_id: s1
+        slots:
+        - blocking_end_time: '2025-12-01T10:30:00Z'
+          end_time: '2025-12-01T10:30:00Z'
+          start_time: '2025-12-01T10:00:00Z'
+    AvailabilitySlot:
+      properties:
+        start_time:
+          type: string
+          title: Start Time
+        end_time:
+          type: string
+          title: End Time
+          description: 'End of the blocked window: start plus service duration plus pause. Kept for compatibility;
+            equal to blocking_end_time.'
+        blocking_end_time:
+          type: string
+          title: Blocking End Time
+          description: 'End of the blocked window: start plus service duration plus pause. This is when the slot
+            is free again.'
+          readOnly: true
+      type: object
+      required:
+      - start_time
+      - end_time
+      - blocking_end_time
+      title: AvailabilitySlot
+      example:
+        blocking_end_time: '2025-12-01T10:30:00Z'
+        end_time: '2025-12-01T10:30:00Z'
+        start_time: '2025-12-01T10:00:00Z'
+    ErrorResponse:
+      properties:
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - detail
+      title: ErrorResponse
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HoldConfirmRequest:
+      properties:
+        hold_id:
+          type: string
+          title: Hold Id
+        contact_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Name
+        contact_email:
+          type: string
+          format: email
+          title: Contact Email
+        contact_phone_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Phone Number
+        sms_reminder_consent:
+          type: boolean
+          title: Sms Reminder Consent
+          default: false
+        sms_reminder_consent_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sms Reminder Consent At
+        terms_and_conditions_accepted:
+          type: boolean
+          title: Terms And Conditions Accepted
+          description: 'Depends on the channel. On Zimun''s booking page the end-customer''s acceptance of the Terms
+            is required and Zimun records it. On API v1 the field is optional, accepted and ignored: the end-customer
+            sees no Zimun interface, so Zimun neither obtains nor records an end-customer acceptance of its terms
+            (Terms, Part B, Section 8 (5)); the value is not required and not stored.'
+          default: false
+        terms_and_conditions_accepted_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Terms And Conditions Accepted At
+          description: 'Depends on the channel, like terms_and_conditions_accepted: on Zimun''s booking page, the
+            time of the acceptance; on API v1, optional, accepted and ignored, and not stored.'
+        early_performance_consent:
+          type: boolean
+          title: Early Performance Consent
+          description: 'Depends on the channel. On Zimun''s booking page the field is optional and never blocks
+            the booking: true is the end-customer''s express request that the service begin before the withdrawal
+            period ends, and Zimun records it on the booking with the time of the confirmation; false or omitted
+            records nothing. On API v1 the field is optional, accepted and ignored: no contract is concluded there
+            and the end-customer sees no Zimun interface, so Zimun neither obtains nor records such a request; the
+            value is not required and not stored.'
+          default: false
+      type: object
+      required:
+      - hold_id
+      - contact_email
+      title: HoldConfirmRequest
+    LocationResponse:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name
+        address:
+          anyOf:
+          - type: object
+          - type: 'null'
+          title: Address
+        timezone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Timezone
+        active:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Active
+      type: object
+      required:
+      - id
+      title: LocationResponse
+    LocationsListResponse:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/LocationResponse'
+          type: array
+          title: Items
+        next_page_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Page Token
+      type: object
+      required:
+      - items
+      title: LocationsListResponse
+    OrganizationResponse:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        timezone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Timezone
+        locale:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Locale
+        address:
+          anyOf:
+          - type: object
+          - type: 'null'
+          title: Address
+      type: object
+      required:
+      - id
+      title: OrganizationResponse
+    SeriesDateVerdictResponse:
+      properties:
+        local_time:
+          type: string
+          title: Local Time
+          description: The date and start time, as an ISO 8601 date-time in the business's local time, including
+            its UTC offset.
+        free:
+          type: boolean
+          title: Free
+          description: True when the date can be booked at the requested time.
+        cause:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cause
+          description: Set only when `free` is false. One of 'no_slot' (nothing can be booked at the requested time),
+            'holiday_or_closed_day' (a public holiday or a day the business is closed) or 'in_the_past' (the date
+            has already passed).
+        detail:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Detail
+          description: Optional refinement of `cause`. Currently the only value is 'wall_time_does_not_exist', sent
+            with 'no_slot' when the requested time does not exist on that day because the clocks go forward.
+        alternatives:
+          items:
+            type: string
+          type: array
+          title: Alternatives
+          description: 'Set only when `free` is false: free start times in the same Monday-to-Sunday week as the
+            refused date, within the plan''s date range and never in the past, nearest first. ISO 8601 date-times
+            in the business''s local time. Empty when there are none.'
+      type: object
+      required:
+      - local_time
+      - free
+      title: SeriesDateVerdictResponse
+      description: 'Whether one date produced by the pattern is free.
+
+
+        When `free` is false, `cause` and `detail` are machine-readable codes, not display text: map
+
+        them to your own wording in your own language. A plan is held only when every date is free,
+
+        so a successful response lists only free dates; if any date is not free, the whole request
+
+        is refused with 409.'
+    SeriesHeldDateResponse:
+      properties:
+        appointment_id:
+          type: string
+          title: Appointment Id
+        hold_id:
+          type: string
+          title: Hold Id
+        local_time:
+          type: string
+          title: Local Time
+      type: object
+      required:
+      - appointment_id
+      - hold_id
+      - local_time
+      title: SeriesHeldDateResponse
+    SeriesPatternPayload:
+      properties:
+        kind:
+          type: string
+          title: Kind
+        slots:
+          items:
+            $ref: '#/components/schemas/SeriesSlotPayload'
+          type: array
+          title: Slots
+        interval_weeks:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Interval Weeks
+        ordinal:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Ordinal
+      type: object
+      required:
+      - kind
+      title: SeriesPatternPayload
+      description: 'How the plan repeats. `kind` takes one of two values:
+
+
+        - ''weekly'': one or more `slots`, each on a different weekday, repeating every
+
+        `interval_weeks` weeks. `interval_weeks` is required and runs from 1 to 8; the business or
+
+        the service may allow a narrower range.
+
+        - ''monthly_nth_weekday'': exactly one slot, booked on the same weekday of every month.
+
+        `ordinal` picks which one: 1 to 4 for the first to fourth, or -1 for the last.
+
+
+        Any other kind is refused with 422.'
+    SeriesSlotPayload:
+      properties:
+        weekday:
+          type: integer
+          maximum: 6.0
+          minimum: 0.0
+          title: Weekday
+        local_time:
+          type: string
+          title: Local Time
+      type: object
+      required:
+      - weekday
+      - local_time
+      title: SeriesSlotPayload
+      description: 'One weekday of the plan and the start time wanted on it.
+
+
+        `weekday` runs from 0 (Monday) to 6 (Sunday). `local_time` is HH:MM or HH:MM:SS in the
+
+        business''s local time. Each weekday carries its own time, so one plan can book Mondays at
+
+        09:00 and Thursdays at 17:30.'
+    ServicesListResponse:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ServiceResponse'
+          type: array
+          title: Items
+        next_page_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Page Token
+      type: object
+      required:
+      - items
+      title: ServicesListResponse
+      example:
+        items:
+        - description: Relax
+          id: s1
+          name: Massage
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    ServiceResponse:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        image:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image
+        duration:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Duration
+        pause_duration:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Pause Duration
+        blocking_duration:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Blocking Duration
+        resource_ids:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          title: Resource Ids
+        location_ids:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          title: Location Ids
+        price_cents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Price Cents
+        price_state:
+          type: string
+          enum:
+          - exact
+          - from
+          - none
+          title: Price State
+          description: 'Whether the amount beside it is the price: ''exact'' (a fixed price), ''from'' (a starting
+            price; the final price can be higher) or ''none'' (no price). Never show a ''from'' amount as the price.'
+          default: none
+      type: object
+      required:
+      - id
+      title: ServiceResponse
+    AppointmentRescheduleRequest:
+      properties:
+        booking_id:
+          type: string
+          title: Booking Id
+        start_time:
+          type: string
+          title: Start Time
+      additionalProperties: false
+      type: object
+      required:
+      - booking_id
+      - start_time
+      title: AppointmentRescheduleRequest
+    AppointmentResponse:
+      properties:
+        id:
+          type: string
+          title: Id
+        status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+        start_time:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Start Time
+        end_time:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: End Time
+          description: 'End of the blocked window: start plus service duration plus pause. Kept for compatibility;
+            equal to blocking_end_time.'
+        service_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Service Id
+        team_member_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Team Member Id
+        appointment_time:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Appointment Time
+        appointment_duration:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Appointment Duration
+          description: Service duration in minutes, pause not included.
+        pause_duration:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Pause Duration
+          description: Pause after the service in minutes; it blocks the calendar but is not part of the service.
+        organization_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Organization Id
+        booking_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Booking Id
+        resource_ids:
+          anyOf:
+          - items:
+              type: string
+            type: array
+          - type: 'null'
+          title: Resource Ids
+        hold_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Hold Id
+        hold_expires_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Hold Expires At
+        location_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Location Id
+        time_zone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Time Zone
+        contact_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Name
+        contact_email:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Email
+        contact_phone_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Phone Number
+        blocking_end_time:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Blocking End Time
+          description: 'End of the blocked window: start plus service duration plus pause. This is when the slot
+            is free again.'
+          readOnly: true
+      type: object
+      required:
+      - id
+      - blocking_end_time
+      title: AppointmentResponse
+  securitySchemes:
+    oauth_client_credentials:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: /oauth/token
+          scopes:
+            availability:read: Read availability
+            appointments:read: Accepted when a client is issued a token; no current operation requires it
+            appointments:write: Create/update appointments
+            org:read: Read organization metadata
+            services:read: Read service metadata

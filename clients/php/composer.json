@@ -1,0 +1,7 @@
+{
+  "name": "zimun/booking",
+  "description": "Client for the booking part of the Zimun API (server-side).",
+  "license": "MIT",
+  "require": { "php": ">=8.1", "ext-curl": "*", "ext-json": "*" },
+  "autoload": { "psr-4": { "Zimun\\Booking\\": "src/" } }
+}

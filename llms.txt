@@ -1,0 +1,8 @@
+# Zimun booking API
+> Booking subset of the Zimun API: catalog, availability, holds, confirm, reschedule, cancel. Pro and Advanced plans.
+
+- API: https://api.zimun.online/api/v1 ; token: POST https://api.zimun.online/oauth/token (client credentials, HTTP Basic)
+- [OpenAPI](openapi/booking.yaml)
+- [Quickstart](docs/quickstart.md)
+- [Reservations: what to show the customer](docs/reservations.md)
+- [Client libraries: TypeScript, Python, PHP, Rust (server-side)](clients/README.md)
