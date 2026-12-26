@@ -21,7 +21,7 @@ The management endpoints (`/manage/*`) and webhooks are not part of this reposit
 - Token: `POST https://api.zimun.online/oauth/token`, OAuth 2.0 client credentials, HTTP Basic with your `client_id` and `client_secret`
 - Scopes: each endpoint's required scope is in the OpenAPI file: `org:read` for `/organizations/me`, `/services` and `/locations`, `availability:read` for availability, `appointments:write` for holds, confirm, reschedule and cancel. Ask for only the scopes you use.
 
-Create API credentials in **Settings → API Clients** of your Zimun account. API access is part of the **Pro** plan (and the Advanced plan).
+Create API credentials in **Settings → API Clients** of your Zimun account. API access is part of the **Pro** plan.
 
 ## Booking flow
 
